@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository_url": "https://github.com/MetaX-MACA/sglang",
+    "commit": "0900c2e1cb5cea1ef75a3e8ed31c016a51830e5a",
+    "license": "Apache-2.0"
+  },
+  "evaluator": "evaluate.py",
+  "result": "evaluation.json",
+  "command": "bash install.sh.txt ./runtime\nMACA_HOME=/opt/maca MACA_PATH=/opt/maca ./runtime/venv/bin/python run_trial.py --model-dir \"$MODEL_DIR\" --out ./trial --deterministic",
+  "fixtures": [
+    {
+      "type": "pinned model snapshot",
+      "file_manifest": "model-manifest.json"
+    },
+    {
+      "type": "fixed HTTP prompts",
+      "path": "evaluate.py"
+    }
+  ],
+  "cases": [
+    {
+      "id": "model_snapshot",
+      "en": "All eight model files match the pinned sizes and hashes.",
+      "zh": "8 个模型文件的大小和摘要一致。"
+    },
+    {
+      "id": "models",
+      "en": "The model list advertises the exact Qwen3 ID.",
+      "zh": "模型列表返回准确的 Qwen3 ID。"
+    },
+    {
+      "id": "completion_first",
+      "en": "The arithmetic response includes the expected answer and valid token totals.",
+      "zh": "算术应答包含预期结果，且 token 统计自洽。"
+    },
+    {
+      "id": "completion_second",
+      "en": "The second request returns text with valid token totals.",
+      "zh": "第二条请求返回有效文本，且 token 统计自洽。"
+    },
+    {
+      "id": "stream_consistency",
+      "en": "SSE text and finish reason match the serial response, with a [DONE] event.",
+      "zh": "SSE 文本和结束原因与串行应答一致，且包含 [DONE]。"
+    },
+    {
+      "id": "parallel_consistency",
+      "en": "Two simultaneous requests match their respective serial outputs verbatim.",
+      "zh": "两条并发请求的文本分别与串行输出逐字一致。"
+    },
+    {
+      "id": "unknown_model",
+      "en": "Unknown-model lookup returns a structured 404.",
+      "zh": "查询未知模型返回结构化 404。"
+    },
+    {
+      "id": "engine_metrics",
+      "en": "The SGLang generation-token counter is positive.",
+      "zh": "SGLang 生成 token 计数为正。"
+    },
+    {
+      "id": "gpu_execution",
+      "en": "mx-smi attributes VRAM to the actual SGLang process tree.",
+      "zh": "mx-smi 将显存占用归属到本次 SGLang 服务进程树。"
+    }
+  ]
+}

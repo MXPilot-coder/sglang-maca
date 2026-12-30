@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "ssh_5a211f50-e71d-4635-ac00-b5ba9e9fbbc1",
+  "source": {
+    "repository_url": "https://github.com/MetaX-MACA/sglang",
+    "commit": "0900c2e1cb5cea1ef75a3e8ed31c016a51830e5a",
+    "license": "Apache-2.0"
+  },
+  "evidence": {
+    "execution": "direct_ssh",
+    "status": "measured",
+    "outcome": "passed",
+    "device": "MetaX C500",
+    "maca_version": "3.3.0.15",
+    "framework_version": "2.8.0+metax3.3.0.2",
+    "recipe_sha256": "01feea9fc949846b09070ef9f2889c7447397c98aefb6900b9c404704c02e751",
+    "checks_passed": 9
+  },
+  "files": [
+    {
+      "path": "migration.patch",
+      "kind": "source_diff",
+      "sha256": "33147878c57c15f14420263ddd5acf84e00ec0a292da34c8231d366500627bdf",
+      "size_bytes": 4749
+    },
+    {
+      "path": "self-review.json",
+      "kind": "report",
+      "sha256": "92df71ce80f5d8c2c08e69988f505769cf7542c6166d0272b4dabcec7846e4e3",
+      "size_bytes": 1245
+    },
+    {
+      "path": "evaluation.json",
+      "kind": "correctness_report",
+      "sha256": "4a3adaa552c3e4ad2c285e1834d59852ce8e1086cc0d47924ce0e4d3ad2c6d27",
+      "size_bytes": 3231
+    },
+    {
+      "path": "REPORT.md",
+      "kind": "report",
+      "sha256": "283703e8931e3b063fd8114a4231fd2c9ee4dd0ffea5c04baf2d3b434ca128d3",
+      "size_bytes": 499
+    },
+    {
+      "path": "evaluate.py",
+      "kind": "source_code",
+      "sha256": "ece5278b3fd85a130e580d056cdb6a834eebd81261f52c3caae6fc28c0cb8e52",
+      "size_bytes": 5328
+    },
+    {
+      "path": "LICENSE",
+      "kind": "license",
+      "sha256": "fec0fc9db196b06b5043f4c35978c4313e2c7326157db00cf926d40833d54ab3",
+      "size_bytes": 11547
+    },
+    {
+      "path": "model-manifest.json",
+      "kind": "manifest",
+      "sha256": "e4ba6f57237be2ca5ba206dcd27218c498cdccc59b253e7ec5f977864960fa9d",
+      "size_bytes": 1123
+    },
+    {
+      "path": "install.sh.txt",
+      "kind": "environment",
+      "sha256": "54f6e8b1c47cd823874a0977ab04e679757aa67bd40c3245ec34e0186f1a8538",
+      "size_bytes": 2708
+    },
+    {
+      "path": "download_model.py",
+      "kind": "source_code",
+      "sha256": "6dc6a97370fff27a3c01741c79d30c1342b82a249ae72d8ff97420ff8a9362a6",
+      "size_bytes": 1490
+    },
+    {
+      "path": "run_trial.py",
+      "kind": "source_code",
+      "sha256": "7513e9df04f835368fef577b6ce48218e85bbb9c703d42bde9a3ec086d4b3f76",
+      "size_bytes": 6478
+    },
+    {
+      "path": "python-packages.json",
+      "kind": "environment",
+      "sha256": "7fc883ae0a7a6d743bf88656fcd576d8a30e0e856b70959b3793713ca71a1095",
+      "size_bytes": 2946
+    },
+    {
+      "path": "python/sglang/srt/batch_invariant_ops/batch_invariant_ops.py",
+      "kind": "source_code",
+      "sha256": "25e0320ab6db7719644a7005c84151ebd62b02c903c71d237c3b82f1953cc28c",
+      "size_bytes": 31224
+    },
+    {
+      "path": "python/sglang/srt/layers/deep_gemm_wrapper/entrypoint.py",
+      "kind": "source_code",
+      "sha256": "bf6c64fff02e02056cf7f0eb6c9f743f92c5b598e1fef206a8f794f654a6dc0e",
+      "size_bytes": 3734
+    },
+    {
+      "path": "python/sglang/srt/layers/torchao_utils.py",
+      "kind": "source_code",
+      "sha256": "e2bb484e222cc2cabc8fb6b856c222e014175b56ed3ed16f0e4fc2ce596a1ffb",
+      "size_bytes": 2993
+    },
+    {
+      "path": "README.md",
+      "kind": "documentation",
+      "sha256": "c7985409a52a94a7449bba59b2cb56d18399ec6514dc1835cd161853bc901002",
+      "size_bytes": 1339
+    },
+    {
+      "path": "README.zh-CN.md",
+      "kind": "documentation",
+      "sha256": "57a36af5ed62ef416a05c9d3302894723efa3ae375ee3245bff48accea147725",
+      "size_bytes": 1289
+    },
+    {
+      "path": "EVALUATION.md",
+      "kind": "documentation",
+      "sha256": "e9fb1e84b87952a79974afe8a93adfd9f15ede03ca38c31dc081cdb1f92670f4",
+      "size_bytes": 1870
+    },
+    {
+      "path": "EVALUATION.zh-CN.md",
+      "kind": "documentation",
+      "sha256": "86d87f9ee545dca782cecf14c4ca36f711aa54d2804746f8544e414ce42bbbc1",
+      "size_bytes": 1774
+    },
+    {
+      "path": "test-suite.json",
+      "kind": "manifest",
+      "sha256": "0427a1c3100bce997d97d0cc34bd9e33dd4d559e40339bc208cf90e51be92c4c",
+      "size_bytes": 2321
+    },
+    {
+      "path": "maca-experience.json",
+      "kind": "report",
+      "sha256": "d5756e546d0f44ede71fb6c5a34dd8e30309b2774ad11e4c90db749e819ab3a2",
+      "size_bytes": 828
+    },
+    {
+      "path": "maca-rsi.json",
+      "kind": "report",
+      "sha256": "4373cf8682e9a45496617b68cd3bf3b7d808935593caef4ffaa395062f92980c",
+      "size_bytes": 485
+    }
+  ],
+  "manifest_sha256": "c2454d526d46fc3d75fc5c7ed25859d83f91d4040c53b0b579b2aabc1959c817"
+}

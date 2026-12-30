@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "outcome": "accepted",
+  "evaluation_sha256": "4a3adaa552c3e4ad2c285e1834d59852ce8e1086cc0d47924ce0e4d3ad2c6d27",
+  "reused_experience_ids": [
+    "vllm-metax-qwen3-c500-20261127:check-vllm-vendor-wheels",
+    "vllm-metax-qwen3-c500-20261127:verify-vllm-worker-and-http",
+    "transformers-maca-20261120:noninteractive-maca-runtime"
+  ],
+  "evaluated_checks": 9,
+  "lesson_keys": [
+    "verified-regression-baseline"
+  ],
+  "origin": "verified_acceptance"
+}

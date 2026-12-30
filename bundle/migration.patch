@@ -1,0 +1,119 @@
+diff --git a/python/sglang/srt/batch_invariant_ops/batch_invariant_ops.py b/python/sglang/srt/batch_invariant_ops/batch_invariant_ops.py
+index 67bb1c5..487bd7f 100644
+--- a/python/sglang/srt/batch_invariant_ops/batch_invariant_ops.py
++++ b/python/sglang/srt/batch_invariant_ops/batch_invariant_ops.py
+@@ -10,7 +10,7 @@ import triton
+ import triton.language as tl
+ 
+ from sglang.srt.layers.deep_gemm_wrapper.configurer import ENABLE_JIT_DEEPGEMM
+-from sglang.srt.utils.common import calc_diff, get_bool_env_var
++from sglang.srt.utils.common import calc_diff, get_bool_env_var, is_maca
+ 
+ if ENABLE_JIT_DEEPGEMM:
+     import deep_gemm
+@@ -100,7 +100,8 @@ def matmul_kernel_persistent(
+     offs_k_for_mask = tl.arange(0, BLOCK_SIZE_K)
+     num_pid_in_group = GROUP_SIZE_M * num_pid_n
+ 
+-    for tile_id in tl.range(start_pid, num_tiles, NUM_SMS, flatten=True):
++    # MACA's Triton frontend does not expose the flatten scheduling hint.
++    for tile_id in tl.range(start_pid, num_tiles, NUM_SMS):
+         pid_m, pid_n = _compute_pid(
+             tile_id, num_pid_in_group, num_pid_m, GROUP_SIZE_M, NUM_SMS
+         )
+@@ -212,7 +213,9 @@ def _matmul_persistent_triton(
+             "num_warps": 8,
+         },
+     }
+-    # print(a.device, b.device, c.device)
++    if dtype in (torch.bfloat16, torch.float16) and is_maca():
++        # Keep the persistent GEMM within the C500 shared-memory limit.
++        configs[dtype].update(BLOCK_SIZE_N=128, BLOCK_SIZE_K=32, num_stages=1)
+     matmul_kernel_persistent[grid](
+         a,
+         b,
+@@ -632,7 +635,7 @@ def bmm_kernel_persistent(
+     num_pid_in_group = GROUP_SIZE_M * num_pid_n
+ 
+     # Process tiles in a deterministic order: batch-major ordering
+-    for tile_id in tl.range(start_pid, num_tiles_total, NUM_SMS, flatten=True):
++    for tile_id in tl.range(start_pid, num_tiles_total, NUM_SMS):
+         # Decompose tile_id into batch and within-batch tile
+         batch_idx = tile_id // num_tiles_per_batch
+         tile_in_batch = tile_id % num_tiles_per_batch
+diff --git a/python/sglang/srt/layers/deep_gemm_wrapper/entrypoint.py b/python/sglang/srt/layers/deep_gemm_wrapper/entrypoint.py
+index dfbd3c4..ab05de5 100644
+--- a/python/sglang/srt/layers/deep_gemm_wrapper/entrypoint.py
++++ b/python/sglang/srt/layers/deep_gemm_wrapper/entrypoint.py
+@@ -15,10 +15,6 @@ from sglang.srt.utils import get_bool_env_var
+ 
+ logger = logging.getLogger(__name__)
+ 
+-# if ENABLE_JIT_DEEPGEMM:
+-import deep_gemm
+-    # from deep_gemm.utils.layout import get_mn_major_tma_aligned_tensor  # noqa: F401
+-
+ _SANITY_CHECK = get_bool_env_var("SGLANG_DEEPGEMM_SANITY_CHECK")
+ 
+ 
+@@ -32,6 +28,8 @@ def grouped_gemm_nt_f8f8bf16_masked(
+     overlap_args: Optional[Any] = None,
+     max_block_n: int = 256,
+ ):
++    import deep_gemm
++
+     num_groups, _, k = lhs[0].shape
+     _, n, _ = rhs[0].shape
+     kernel_type = compile_utils.DeepGemmKernelType.GROUPED_GEMM_NT_F8F8BF16_MASKED
+@@ -70,6 +68,8 @@ def grouped_gemm_nt_f8f8bf16_contig(
+     out: torch.Tensor,
+     m_indices: torch.Tensor,
+ ):
++    import deep_gemm
++
+     m, k = lhs[0].shape
+     num_groups, n, _ = rhs[0].shape
+     kernel_type = compile_utils.DeepGemmKernelType.GROUPED_GEMM_NT_F8F8BF16_CONTIG
+@@ -86,6 +86,8 @@ def gemm_nt_f8f8bf16(
+     rhs: Tuple[torch.Tensor, torch.Tensor],
+     out: torch.Tensor,
+ ):
++    import deep_gemm
++
+     m, k = lhs[0].shape
+     n, _ = rhs[0].shape
+     num_groups = 1
+@@ -111,6 +113,8 @@ def configure_deep_gemm_num_sms(num_sms):
+     if num_sms is None:
+         yield
+     else:
++        import deep_gemm
++
+         original_num_sms = deep_gemm.get_num_sms()
+         # deep_gemm.set_num_sms(num_sms)
+         try:
+diff --git a/python/sglang/srt/layers/torchao_utils.py b/python/sglang/srt/layers/torchao_utils.py
+index 7de4bf1..4276e12 100644
+--- a/python/sglang/srt/layers/torchao_utils.py
++++ b/python/sglang/srt/layers/torchao_utils.py
+@@ -42,6 +42,9 @@ def apply_torchao_config_to_model(
+         quantize the model, e.g. int4wo-128 means int4 weight only quantization with group_size
+         128
+     """
++    if torchao_config == "" or torchao_config is None:
++        return model
++
+     # Lazy import to suppress some warnings
+     from torchao.quantization import (
+         float8_dynamic_activation_float8_weight,
+@@ -53,9 +56,7 @@ def apply_torchao_config_to_model(
+     )
+     from torchao.quantization.observer import PerRow, PerTensor
+ 
+-    if torchao_config == "" or torchao_config is None:
+-        return model
+-    elif "int8wo" in torchao_config:
++    if "int8wo" in torchao_config:
+         quantize_(model, int8_weight_only(), filter_fn=proj_filter_conv3d)
+     elif "int8dq" in torchao_config:
+         quantize_(model, int8_dynamic_activation_int8_weight(), filter_fn=filter_fn)
